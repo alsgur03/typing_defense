@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>360 타자 디펜스 - 인게임 키보드</title>
+  <title>360 타자 디펜스</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,9 +17,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #070b14;
+      background-color: #0b0f19;
       color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
       touch-action: none;
     }
 
@@ -30,36 +30,35 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 42%, #131f38 0%, #070b14 78%);
+      background: radial-gradient(circle at 50% 35%, #15223e 0%, #080c16 85%);
     }
 
     #hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 14px;
+      padding: 10px 16px;
       font-size: 13px;
-      font-weight: 700;
-      background: rgba(15, 23, 42, 0.88);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-weight: 800;
+      background: rgba(11, 17, 32, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       flex-shrink: 0;
-      z-index: 3;
+      z-index: 10;
     }
 
     .hud-group {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
     }
 
-    .hp-val { color: #fb7185; }
-    .wave-val { color: #facc15; }
-    .score-val { color: #38bdf8; }
+    .hp-val { color: #ff5277; text-shadow: 0 0 6px rgba(255, 82, 119, 0.4); }
+    .wave-val { color: #facc15; text-shadow: 0 0 6px rgba(250, 204, 21, 0.4); }
+    .score-val { color: #38bdf8; text-shadow: 0 0 6px rgba(56, 189, 248, 0.4); }
 
     #game-area {
       position: relative;
       flex: 1;
-      min-height: 160px;
       width: 100%;
       overflow: hidden;
     }
@@ -73,15 +72,16 @@
     #overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 11, 20, 0.84);
+      background: rgba(8, 12, 22, 0.88);
+      backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      z-index: 10;
+      gap: 16px;
+      z-index: 15;
       text-align: center;
-      padding: 18px;
+      padding: 24px;
     }
 
     #overlay.hidden {
@@ -90,140 +90,144 @@
 
     #overlay h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 24px;
+      font-weight: 800;
       color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
     }
 
     #overlay p {
       margin: 0;
-      font-size: 13px;
+      font-size: 14px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     #start-btn {
-      margin-top: 4px;
-      padding: 10px 24px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #070b14;
-      background: #38bdf8;
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #080c16;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
       border: none;
       border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
       cursor: pointer;
     }
 
-    /* 인게임 키보드 영역 */
-    #keyboard-panel {
-      background: rgba(10, 15, 28, 0.96);
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 6px 6px 8px;
+    /* 인게임 키보드 & 입력바 컨테이너 (iOS 스타일) */
+    #keyboard-section {
+      background: #d1d5db; /* 실제 키보드 연회색 배경 */
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 12px));
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
       flex-shrink: 0;
-      z-index: 4;
+      z-index: 10;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
     }
 
-    #compose-bar {
+    #input-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      padding: 0 2px;
+      align-items: center;
+      background: #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      margin-bottom: 2px;
     }
 
-    #compose-display {
+    #typed-display {
       flex: 1;
-      min-height: 34px;
-      padding: 4px 10px;
-      background: #141e33;
-      border: 1.5px solid #38bdf8;
+      height: 38px;
+      background: #ffffff;
       border-radius: 8px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 16px;
+      padding: 0 12px;
+      font-size: 18px;
       font-weight: 700;
-      color: #ffffff;
+      color: #1f2937;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+      letter-spacing: 0.5px;
     }
 
-    #compose-hint {
-      font-size: 11px;
+    #typed-placeholder {
+      color: #9ca3af;
       font-weight: 500;
-      color: #94a3b8;
-    }
-
-    .util-btn {
-      height: 34px;
-      padding: 0 10px;
-      border: none;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    #backspace-btn {
-      background: #334155;
-      color: #f8fafc;
+      font-size: 14px;
     }
 
     #reset-btn {
-      background: #475569;
-      color: #e2e8f0;
+      height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 8px;
+      background: #9ca3af;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
     }
 
-    .key-row {
+    #reset-btn:active {
+      background: #6b7280;
+    }
+
+    /* 키보드 레이아웃 */
+    .keyboard-row {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       justify-content: center;
       width: 100%;
     }
 
     .key-btn {
       flex: 1;
-      height: 38px;
+      height: 44px;
       min-width: 0;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 7px;
-      background: #1e293b;
-      color: #f1f5f9;
-      font-size: 15px;
-      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 19px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(0, 0, 0, 0.1);
       cursor: pointer;
-      transition: transform 0.05s ease, background-color 0.1s ease;
+      position: relative;
     }
 
-    .key-btn.pressed,
-    .key-btn:active {
-      transform: scale(0.94);
-      background: #0284c7;
-      border-color: #7dd3fc;
+    /* 키 터치 피드백 */
+    .key-btn:active,
+    .key-btn.pressed {
+      background: #b0b5bd;
+      transform: scale(0.96);
     }
 
-    /* 향후 기믹용 상태 클래스 준비 */
-    .key-btn.gimmick-frozen {
-      background: #0e7490;
-      border-color: #67e8f9;
-      color: #cffafe;
+    /* 기능 키 (쉬프트 / 백스페이스) */
+    .func-key {
+      flex: 1.3;
+      background: #acb2bc;
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .key-btn.gimmick-hot {
-      background: #9f1239;
-      border-color: #fda4af;
-      color: #ffe4e6;
+    .func-key:active,
+    .func-key.pressed {
+      background: #ffffff;
     }
 
-    .key-btn.gimmick-boost {
-      background: #854d0e;
-      border-color: #fde047;
-      color: #fef9c3;
+    .func-icon {
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   </style>
 </head>
@@ -244,28 +248,26 @@
       <div id="overlay">
         <h1 id="overlay-title">360 타자 디펜스</h1>
         <p id="overlay-desc">
-          하단 인게임 키보드로 단어를 조합해<br />
-          360도에서 다가오는 적을 막아내세요!
+          하단 키보드로 다가오는 적의 단어를 타이핑하세요.<br />
+          단어가 일치하면 레이저가 발사됩니다!
         </p>
         <button id="start-btn" type="button">게임 시작</button>
       </div>
     </div>
 
-    <div id="keyboard-panel">
-      <div id="compose-bar">
-        <div id="compose-display">
-          <span id="typed-output"></span>
-          <span id="compose-hint">자모 입력</span>
+    <div id="keyboard-section">
+      <div id="input-row">
+        <div id="typed-display">
+          <span id="typed-placeholder">단어를 입력하세요</span>
         </div>
-        <button id="backspace-btn" class="util-btn" type="button">← 지움</button>
-        <button id="reset-btn" class="util-btn" type="button">초기화</button>
+        <button id="reset-btn" type="button">전체지움</button>
       </div>
-      <div id="keys-container"></div>
+      <div id="keyboard-container"></div>
     </div>
   </div>
 
   <script>
-    // 2글자 위주 단어 풀 (인게임 자모 조합 플레이에 쾌적한 길이)
+    // 단어 풀
     const WORDS = [
       "방패", "번개", "화염", "서리", "바람", "바위", "코어", "방어",
       "공격", "속도", "돌파", "충돌", "폭발", "위성", "궤도", "은하",
@@ -273,11 +275,11 @@
       "펄스", "터렛", "스캔", "타격", "방벽", "플라", "마그", "크리"
     ];
 
-    // 인게임 키보드 배열 (4행)
+    // iOS 한글 키보드 배열
     const KEY_ROWS = [
       ["ㅂ", "ㅈ", "ㄷ", "ㄱ", "ㅅ", "ㅛ", "ㅕ", "ㅑ", "ㅐ", "ㅔ"],
       ["ㅁ", "ㄴ", "ㅇ", "ㄹ", "ㅎ", "ㅗ", "ㅓ", "ㅏ", "ㅣ"],
-      ["ㅋ", "ㅌ", "ㅊ", "ㅍ", "ㅠ", "ㅜ", "ㅡ"]
+      ["SHIFT", "ㅋ", "ㅌ", "ㅊ", "ㅍ", "ㅠ", "ㅜ", "ㅡ", "BACKSPACE"]
     ];
 
     // 한글 자모 조합 테이블
@@ -295,9 +297,6 @@
       "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
     ];
 
-    const DOUBLE_CHOSUNG = {
-      "ㄱ": "ㄲ", "ㄷ": "ㄸ", "ㅂ": "ㅃ", "ㅅ": "ㅆ", "ㅈ": "ㅉ"
-    };
     const DOUBLE_JUNGSUNG = {
       "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ",
       "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ",
@@ -308,21 +307,12 @@
       "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ", "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ",
       "ㄹㅍ": "ㄿ", "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ"
     };
-
-    function isConsonant(j) {
-      return CHOSUNG.includes(j) || Object.keys(JONGSUNG_TO_CHOSUNG).includes(j);
-    }
-
     const JONGSUNG_TO_CHOSUNG = {
       "ㄱ": "ㄱ", "ㄲ": "ㄲ", "ㄳ": "ㅅ", "ㄴ": "ㄴ", "ㄵ": "ㅈ",
       "ㄶ": "ㅎ", "ㄷ": "ㄷ", "ㄹ": "ㄹ", "ㄺ": "ㄱ", "ㄻ": "ㅁ",
       "ㄼ": "ㅂ", "ㅄ": "ㅅ", "ㅅ": "ㅅ", "ㅆ": "ㅆ", "ㅇ": "ㅇ",
       "ㅈ": "ㅈ", "ㅊ": "ㅊ", "ㅋ": "ㅋ", "ㅌ": "ㅌ", "ㅍ": "ㅍ", "ㅎ": "ㅎ"
     };
-
-    function isVowel(j) {
-      return JUNGSUNG.includes(j) || Object.keys(DOUBLE_JUNGSUNG).includes(j);
-    }
 
     function composeSyllable(cho, jung, jong = "") {
       const cIdx = CHOSUNG.indexOf(cho);
@@ -355,7 +345,6 @@
       return null;
     }
 
-    // 조합기 상태: 완성된 문자열(committed) + 현재 조합 중인 음절 조각(slot)
     let committedText = "";
     let slot = { cho: null, jung: null, jong: null };
 
@@ -376,21 +365,15 @@
       const vowel = JUNGSUNG.includes(jamo);
 
       if (!slot.cho && !slot.jung) {
-        if (consonant) {
-          slot.cho = jamo;
-        } else if (vowel) {
-          slot.jung = jamo;
-        }
+        if (consonant) slot.cho = jamo;
+        else if (vowel) slot.jung = jamo;
         renderTyped();
         return;
       }
 
-      // 초성만 있는 상태
       if (slot.cho && !slot.jung) {
-        if (vowel) {
-          slot.jung = jamo;
-        } else if (consonant) {
-          // 이전 자음 확정하고 새 초성 시작
+        if (vowel) slot.jung = jamo;
+        else if (consonant) {
           committedText += slot.cho;
           slot = { cho: jamo, jung: null, jong: null };
         }
@@ -398,22 +381,18 @@
         return;
       }
 
-      // 중성만 있는 상태(모음 단독 입력 후 다른 모음 결합 시도)
       if (!slot.cho && slot.jung) {
         const combinedVowel = DOUBLE_JUNGSUNG[slot.jung + jamo];
         if (vowel && combinedVowel) {
           slot.jung = combinedVowel;
         } else {
           committedText += slot.jung;
-          slot = consonant
-            ? { cho: jamo, jung: null, jong: null }
-            : { cho: null, jung: jamo, jong: null };
+          slot = consonant ? { cho: jamo, jung: null, jong: null } : { cho: null, jung: jamo, jong: null };
         }
         renderTyped();
         return;
       }
 
-      // 초성 + 중성 있고 받침 없는 상태
       if (slot.cho && slot.jung && !slot.jong) {
         if (vowel) {
           const combinedVowel = DOUBLE_JUNGSUNG[slot.jung + jamo];
@@ -433,7 +412,6 @@
         return;
       }
 
-      // 초성 + 중성 + 받침 있는 상태
       if (slot.cho && slot.jung && slot.jong) {
         if (consonant) {
           const combinedJong = DOUBLE_JONGSUNG[slot.jong + jamo];
@@ -478,11 +456,7 @@
         committedText = committedText.slice(0, -1);
         const parts = decomposeSyllable(lastChar);
         if (parts) {
-          slot = {
-            cho: parts.cho,
-            jung: parts.jung,
-            jong: parts.jong || null
-          };
+          slot = { cho: parts.cho, jung: parts.jung, jong: parts.jong || null };
         } else {
           slot = { cho: null, jung: null, jong: null };
         }
@@ -496,7 +470,6 @@
       renderTyped();
     }
 
-    // DOM 및 캔버스 초기화
     const appEl = document.getElementById("app");
     const gameAreaEl = document.getElementById("game-area");
     const canvas = document.getElementById("game-canvas");
@@ -509,63 +482,65 @@
     const overlayTitleEl = document.getElementById("overlay-title");
     const overlayDescEl = document.getElementById("overlay-desc");
     const startBtn = document.getElementById("start-btn");
-    const typedOutputEl = document.getElementById("typed-output");
-    const backspaceBtn = document.getElementById("backspace-btn");
+    const typedDisplayEl = document.getElementById("typed-display");
     const resetBtn = document.getElementById("reset-btn");
-    const keysContainerEl = document.getElementById("keys-container");
-
-    // 키보드 상태 관리 맵 (추후 기믹 적용용)
-    const keyStateMap = new Map();
-    const keyButtonMap = new Map();
+    const keyboardContainerEl = document.getElementById("keyboard-container");
 
     function buildKeyboard() {
-      keysContainerEl.innerHTML = "";
+      keyboardContainerEl.innerHTML = "";
       KEY_ROWS.forEach((row) => {
         const rowEl = document.createElement("div");
-        rowEl.className = "key-row";
+        rowEl.className = "keyboard-row";
 
-        row.forEach((label) => {
-          keyStateMap.set(label, {
-            key: label,
-            status: "normal" // normal | frozen | hot | boost
-          });
-
+        row.forEach((key) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "key-btn";
-          btn.textContent = label;
-          btn.dataset.key = label;
+
+          if (key === "SHIFT") {
+            btn.classList.add("func-key");
+            btn.innerHTML = `<span class="func-icon">⇧</span>`;
+          } else if (key === "BACKSPACE") {
+            btn.classList.add("func-key");
+            btn.innerHTML = `<span class="func-icon">⌫</span>`;
+          } else {
+            btn.textContent = key;
+          }
 
           btn.addEventListener("touchstart", (e) => {
             e.preventDefault();
-            handleKeyPress(label, btn);
+            btn.classList.add("pressed");
+            handleKeyPress(key);
           }, { passive: false });
+
+          btn.addEventListener("touchend", () => btn.classList.remove("pressed"));
+          btn.addEventListener("touchcancel", () => btn.classList.remove("pressed"));
 
           btn.addEventListener("mousedown", (e) => {
             if (e.buttons !== 1) return;
-            handleKeyPress(label, btn);
+            btn.classList.add("pressed");
+            handleKeyPress(key);
           });
+          btn.addEventListener("mouseup", () => btn.classList.remove("pressed"));
+          btn.addEventListener("mouseleave", () => btn.classList.remove("pressed"));
 
           rowEl.appendChild(btn);
-          keyButtonMap.set(label, btn);
         });
 
-        keysContainerEl.appendChild(rowEl);
+        keyboardContainerEl.appendChild(rowEl);
       });
     }
 
-    function handleKeyPress(label, btn) {
+    function handleKeyPress(key) {
       if (!isRunning) return;
-      const state = keyStateMap.get(label);
-      if (!state) return;
-
-      // 추후 기믹 확장 자리
-      if (state.status === "frozen") return;
-
-      btn.classList.add("pressed");
-      setTimeout(() => btn.classList.remove("pressed"), 90);
-
-      pushJamo(label);
+      if (key === "SHIFT") {
+        // 쉬프트는 기믹용/특수 동작용 자리, 우선 콤보 리셋 방지
+        return;
+      } else if (key === "BACKSPACE") {
+        backspaceJamo();
+      } else {
+        pushJamo(key);
+      }
     }
 
     let width = 0;
@@ -674,7 +649,12 @@
 
     function renderTyped() {
       const typed = getCurrentTypedText();
-      typedOutputEl.textContent = typed;
+      if (typed) {
+        typedDisplayEl.innerHTML = `<span style="color: #111827;">${typed}</span>`;
+      } else {
+        typedDisplayEl.innerHTML = `<span id="typed-placeholder">단어를 입력하세요</span>`;
+      }
+
       updateLockOn();
 
       const matchedIdx = enemies.findIndex(e => e.word === typed);
@@ -878,11 +858,6 @@
         requestAnimationFrame(loop);
       }
     }
-
-    backspaceBtn.addEventListener("click", () => {
-      if (!isRunning) return;
-      backspaceJamo();
-    });
 
     resetBtn.addEventListener("click", () => {
       if (!isRunning) return;
