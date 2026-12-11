@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>360 타자 디펜스</title>
+  <title>360 타자 디펜스 - 인게임 키보드</title>
   <style>
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
@@ -16,7 +17,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #0b0f19;
+      background-color: #070b14;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
       touch-action: none;
@@ -24,27 +25,25 @@
 
     #app {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background: radial-gradient(circle at center, #131c31 0%, #090d16 100%);
+      background: radial-gradient(circle at 50% 42%, #131f38 0%, #070b14 78%);
     }
 
     #hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
+      padding: 7px 14px;
       font-size: 13px;
       font-weight: 700;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.88);
       border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      z-index: 2;
       flex-shrink: 0;
+      z-index: 3;
     }
 
     .hud-group {
@@ -54,12 +53,13 @@
     }
 
     .hp-val { color: #fb7185; }
-    .score-val { color: #38bdf8; }
     .wave-val { color: #facc15; }
+    .score-val { color: #38bdf8; }
 
     #game-area {
       position: relative;
       flex: 1;
+      min-height: 160px;
       width: 100%;
       overflow: hidden;
     }
@@ -73,15 +73,15 @@
     #overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.82);
+      background: rgba(7, 11, 20, 0.84);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      z-index: 5;
+      gap: 12px;
+      z-index: 10;
       text-align: center;
-      padding: 16px;
+      padding: 18px;
     }
 
     #overlay.hidden {
@@ -102,49 +102,128 @@
     }
 
     #start-btn {
+      margin-top: 4px;
       padding: 10px 24px;
       font-size: 15px;
       font-weight: 700;
-      color: #090d16;
+      color: #070b14;
       background: #38bdf8;
       border: none;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    #input-bar {
-      padding: 8px 12px;
-      background: rgba(15, 23, 42, 0.95);
+    /* 인게임 키보드 영역 */
+    #keyboard-panel {
+      background: rgba(10, 15, 28, 0.96);
       border-top: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 6px 6px 8px;
       display: flex;
-      gap: 8px;
-      align-items: center;
+      flex-direction: column;
+      gap: 5px;
       flex-shrink: 0;
-      z-index: 3;
+      z-index: 4;
     }
 
-    #word-input {
+    #compose-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    #compose-display {
       flex: 1;
-      height: 40px;
-      padding: 0 12px;
-      font-size: 16px; /* iOS 자동 확대 방지용 16px 이상 */
-      color: #ffffff;
-      background: #1e293b;
+      min-height: 34px;
+      padding: 4px 10px;
+      background: #141e33;
       border: 1.5px solid #38bdf8;
       border-radius: 8px;
-      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
     }
 
-    #clear-btn {
-      height: 40px;
-      padding: 0 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #e2e8f0;
-      background: #334155;
+    #compose-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .util-btn {
+      height: 34px;
+      padding: 0 10px;
       border: none;
       border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #backspace-btn {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    #reset-btn {
+      background: #475569;
+      color: #e2e8f0;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .key-btn {
+      flex: 1;
+      height: 38px;
+      min-width: 0;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 7px;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.05s ease, background-color 0.1s ease;
+    }
+
+    .key-btn.pressed,
+    .key-btn:active {
+      transform: scale(0.94);
+      background: #0284c7;
+      border-color: #7dd3fc;
+    }
+
+    /* 향후 기믹용 상태 클래스 준비 */
+    .key-btn.gimmick-frozen {
+      background: #0e7490;
+      border-color: #67e8f9;
+      color: #cffafe;
+    }
+
+    .key-btn.gimmick-hot {
+      background: #9f1239;
+      border-color: #fda4af;
+      color: #ffe4e6;
+    }
+
+    .key-btn.gimmick-boost {
+      background: #854d0e;
+      border-color: #fde047;
+      color: #fef9c3;
     }
   </style>
 </head>
@@ -165,35 +244,259 @@
       <div id="overlay">
         <h1 id="overlay-title">360 타자 디펜스</h1>
         <p id="overlay-desc">
-          중앙 코어를 향해 360도에서 다가오는 적의 단어를 입력하세요.<br />
-          단어가 일치하면 즉시 레이저가 발사됩니다!
+          하단 인게임 키보드로 단어를 조합해<br />
+          360도에서 다가오는 적을 막아내세요!
         </p>
         <button id="start-btn" type="button">게임 시작</button>
       </div>
     </div>
 
-    <div id="input-bar">
-      <input
-        id="word-input"
-        type="text"
-        placeholder="여기에 단어를 입력하세요"
-        autocomplete="off"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-      />
-      <button id="clear-btn" type="button">지우기</button>
+    <div id="keyboard-panel">
+      <div id="compose-bar">
+        <div id="compose-display">
+          <span id="typed-output"></span>
+          <span id="compose-hint">자모 입력</span>
+        </div>
+        <button id="backspace-btn" class="util-btn" type="button">← 지움</button>
+        <button id="reset-btn" class="util-btn" type="button">초기화</button>
+      </div>
+      <div id="keys-container"></div>
     </div>
   </div>
 
   <script>
+    // 2글자 위주 단어 풀 (인게임 자모 조합 플레이에 쾌적한 길이)
     const WORDS = [
-      "방패", "번개", "화염", "서리", "바람", "바위", "빛", "어둠",
-      "코어", "레이저", "방어", "공격", "속도", "돌파", "충돌", "폭발",
-      "위성", "궤도", "은하", "혜성", "중력", "파동", "진동", "신호",
-      "수호", "결계", "기어", "펄스", "에너", "터렛", "스캔", "타격"
+      "방패", "번개", "화염", "서리", "바람", "바위", "코어", "방어",
+      "공격", "속도", "돌파", "충돌", "폭발", "위성", "궤도", "은하",
+      "혜성", "중력", "파동", "진동", "신호", "수호", "결계", "기어",
+      "펄스", "터렛", "스캔", "타격", "방벽", "플라", "마그", "크리"
     ];
 
+    // 인게임 키보드 배열 (4행)
+    const KEY_ROWS = [
+      ["ㅂ", "ㅈ", "ㄷ", "ㄱ", "ㅅ", "ㅛ", "ㅕ", "ㅑ", "ㅐ", "ㅔ"],
+      ["ㅁ", "ㄴ", "ㅇ", "ㄹ", "ㅎ", "ㅗ", "ㅓ", "ㅏ", "ㅣ"],
+      ["ㅋ", "ㅌ", "ㅊ", "ㅍ", "ㅠ", "ㅜ", "ㅡ"]
+    ];
+
+    // 한글 자모 조합 테이블
+    const CHOSUNG = [
+      "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ",
+      "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+    ];
+    const JUNGSUNG = [
+      "ㅏ", "ㅐ", "ㅑ", "ㅒ", "ㅓ", "ㅔ", "ㅕ", "ㅖ", "ㅗ",
+      "ㅘ", "ㅙ", "ㅚ", "ㅛ", "ㅜ", "ㅝ", "ㅞ", "ㅟ", "ㅠ", "ㅡ", "ㅢ", "ㅣ"
+    ];
+    const JONGSUNG = [
+      "", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ",
+      "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ",
+      "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+    ];
+
+    const DOUBLE_CHOSUNG = {
+      "ㄱ": "ㄲ", "ㄷ": "ㄸ", "ㅂ": "ㅃ", "ㅅ": "ㅆ", "ㅈ": "ㅉ"
+    };
+    const DOUBLE_JUNGSUNG = {
+      "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ",
+      "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ",
+      "ㅡㅣ": "ㅢ"
+    };
+    const DOUBLE_JONGSUNG = {
+      "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ", "ㄹㄱ": "ㄺ",
+      "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ", "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ",
+      "ㄹㅍ": "ㄿ", "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ"
+    };
+
+    function isConsonant(j) {
+      return CHOSUNG.includes(j) || Object.keys(JONGSUNG_TO_CHOSUNG).includes(j);
+    }
+
+    const JONGSUNG_TO_CHOSUNG = {
+      "ㄱ": "ㄱ", "ㄲ": "ㄲ", "ㄳ": "ㅅ", "ㄴ": "ㄴ", "ㄵ": "ㅈ",
+      "ㄶ": "ㅎ", "ㄷ": "ㄷ", "ㄹ": "ㄹ", "ㄺ": "ㄱ", "ㄻ": "ㅁ",
+      "ㄼ": "ㅂ", "ㅄ": "ㅅ", "ㅅ": "ㅅ", "ㅆ": "ㅆ", "ㅇ": "ㅇ",
+      "ㅈ": "ㅈ", "ㅊ": "ㅊ", "ㅋ": "ㅋ", "ㅌ": "ㅌ", "ㅍ": "ㅍ", "ㅎ": "ㅎ"
+    };
+
+    function isVowel(j) {
+      return JUNGSUNG.includes(j) || Object.keys(DOUBLE_JUNGSUNG).includes(j);
+    }
+
+    function composeSyllable(cho, jung, jong = "") {
+      const cIdx = CHOSUNG.indexOf(cho);
+      const vIdx = JUNGSUNG.indexOf(jung);
+      const tIdx = JONGSUNG.indexOf(jong);
+      if (cIdx === -1 || vIdx === -1 || tIdx === -1) return null;
+      return String.fromCharCode(0xac00 + (cIdx * 21 + vIdx) * 28 + tIdx);
+    }
+
+    function decomposeSyllable(char) {
+      const code = char.charCodeAt(0);
+      if (code < 0xac00 || code > 0xd7a3) return null;
+      const offset = code - 0xac00;
+      const tIdx = offset % 28;
+      const vIdx = Math.floor((offset - tIdx) / 28) % 21;
+      const cIdx = Math.floor((offset - tIdx) / 28 / 21);
+      return {
+        cho: CHOSUNG[cIdx],
+        jung: JUNGSUNG[vIdx],
+        jong: JONGSUNG[tIdx]
+      };
+    }
+
+    function splitDoubleJong(jong) {
+      for (const [pair, combined] of Object.entries(DOUBLE_JONGSUNG)) {
+        if (combined === jong) {
+          return [pair[0], pair[1]];
+        }
+      }
+      return null;
+    }
+
+    // 조합기 상태: 완성된 문자열(committed) + 현재 조합 중인 음절 조각(slot)
+    let committedText = "";
+    let slot = { cho: null, jung: null, jong: null };
+
+    function getCurrentTypedText() {
+      let active = "";
+      if (slot.cho && slot.jung) {
+        active = composeSyllable(slot.cho, slot.jung, slot.jong || "") || "";
+      } else if (slot.cho) {
+        active = slot.cho;
+      } else if (slot.jung) {
+        active = slot.jung;
+      }
+      return committedText + active;
+    }
+
+    function pushJamo(jamo) {
+      const consonant = CHOSUNG.includes(jamo);
+      const vowel = JUNGSUNG.includes(jamo);
+
+      if (!slot.cho && !slot.jung) {
+        if (consonant) {
+          slot.cho = jamo;
+        } else if (vowel) {
+          slot.jung = jamo;
+        }
+        renderTyped();
+        return;
+      }
+
+      // 초성만 있는 상태
+      if (slot.cho && !slot.jung) {
+        if (vowel) {
+          slot.jung = jamo;
+        } else if (consonant) {
+          // 이전 자음 확정하고 새 초성 시작
+          committedText += slot.cho;
+          slot = { cho: jamo, jung: null, jong: null };
+        }
+        renderTyped();
+        return;
+      }
+
+      // 중성만 있는 상태(모음 단독 입력 후 다른 모음 결합 시도)
+      if (!slot.cho && slot.jung) {
+        const combinedVowel = DOUBLE_JUNGSUNG[slot.jung + jamo];
+        if (vowel && combinedVowel) {
+          slot.jung = combinedVowel;
+        } else {
+          committedText += slot.jung;
+          slot = consonant
+            ? { cho: jamo, jung: null, jong: null }
+            : { cho: null, jung: jamo, jong: null };
+        }
+        renderTyped();
+        return;
+      }
+
+      // 초성 + 중성 있고 받침 없는 상태
+      if (slot.cho && slot.jung && !slot.jong) {
+        if (vowel) {
+          const combinedVowel = DOUBLE_JUNGSUNG[slot.jung + jamo];
+          if (combinedVowel) {
+            slot.jung = combinedVowel;
+          } else {
+            committedText += composeSyllable(slot.cho, slot.jung, "") || "";
+            slot = { cho: null, jung: jamo, jong: null };
+          }
+        } else if (consonant && JONGSUNG.includes(jamo)) {
+          slot.jong = jamo;
+        } else if (consonant) {
+          committedText += composeSyllable(slot.cho, slot.jung, "") || "";
+          slot = { cho: jamo, jung: null, jong: null };
+        }
+        renderTyped();
+        return;
+      }
+
+      // 초성 + 중성 + 받침 있는 상태
+      if (slot.cho && slot.jung && slot.jong) {
+        if (consonant) {
+          const combinedJong = DOUBLE_JONGSUNG[slot.jong + jamo];
+          if (combinedJong) {
+            slot.jong = combinedJong;
+          } else {
+            committedText += composeSyllable(slot.cho, slot.jung, slot.jong) || "";
+            slot = { cho: jamo, jung: null, jong: null };
+          }
+        } else if (vowel) {
+          const split = splitDoubleJong(slot.jong);
+          if (split) {
+            committedText += composeSyllable(slot.cho, slot.jung, split[0]) || "";
+            slot = { cho: split[1], jung: jamo, jong: null };
+          } else {
+            const nextCho = JONGSUNG_TO_CHOSUNG[slot.jong] || slot.jong;
+            committedText += composeSyllable(slot.cho, slot.jung, "") || "";
+            slot = { cho: nextCho, jung: jamo, jong: null };
+          }
+        }
+        renderTyped();
+      }
+    }
+
+    function backspaceJamo() {
+      if (slot.jong) {
+        const split = splitDoubleJong(slot.jong);
+        slot.jong = split ? split[0] : null;
+      } else if (slot.jung) {
+        let restored = null;
+        for (const [pair, combined] of Object.entries(DOUBLE_JUNGSUNG)) {
+          if (combined === slot.jung) {
+            restored = pair[0];
+            break;
+          }
+        }
+        slot.jung = restored;
+      } else if (slot.cho) {
+        slot.cho = null;
+      } else if (committedText.length > 0) {
+        const lastChar = committedText[committedText.length - 1];
+        committedText = committedText.slice(0, -1);
+        const parts = decomposeSyllable(lastChar);
+        if (parts) {
+          slot = {
+            cho: parts.cho,
+            jung: parts.jung,
+            jong: parts.jong || null
+          };
+        } else {
+          slot = { cho: null, jung: null, jong: null };
+        }
+      }
+      renderTyped();
+    }
+
+    function clearTyped() {
+      committedText = "";
+      slot = { cho: null, jung: null, jong: null };
+      renderTyped();
+    }
+
+    // DOM 및 캔버스 초기화
     const appEl = document.getElementById("app");
     const gameAreaEl = document.getElementById("game-area");
     const canvas = document.getElementById("game-canvas");
@@ -206,8 +509,64 @@
     const overlayTitleEl = document.getElementById("overlay-title");
     const overlayDescEl = document.getElementById("overlay-desc");
     const startBtn = document.getElementById("start-btn");
-    const wordInput = document.getElementById("word-input");
-    const clearBtn = document.getElementById("clear-btn");
+    const typedOutputEl = document.getElementById("typed-output");
+    const backspaceBtn = document.getElementById("backspace-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const keysContainerEl = document.getElementById("keys-container");
+
+    // 키보드 상태 관리 맵 (추후 기믹 적용용)
+    const keyStateMap = new Map();
+    const keyButtonMap = new Map();
+
+    function buildKeyboard() {
+      keysContainerEl.innerHTML = "";
+      KEY_ROWS.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "key-row";
+
+        row.forEach((label) => {
+          keyStateMap.set(label, {
+            key: label,
+            status: "normal" // normal | frozen | hot | boost
+          });
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "key-btn";
+          btn.textContent = label;
+          btn.dataset.key = label;
+
+          btn.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            handleKeyPress(label, btn);
+          }, { passive: false });
+
+          btn.addEventListener("mousedown", (e) => {
+            if (e.buttons !== 1) return;
+            handleKeyPress(label, btn);
+          });
+
+          rowEl.appendChild(btn);
+          keyButtonMap.set(label, btn);
+        });
+
+        keysContainerEl.appendChild(rowEl);
+      });
+    }
+
+    function handleKeyPress(label, btn) {
+      if (!isRunning) return;
+      const state = keyStateMap.get(label);
+      if (!state) return;
+
+      // 추후 기믹 확장 자리
+      if (state.status === "frozen") return;
+
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 90);
+
+      pushJamo(label);
+    }
 
     let width = 0;
     let height = 0;
@@ -216,8 +575,8 @@
 
     let isRunning = false;
     let hp = 100;
-    let score = 0;
     let wave = 1;
+    let score = 0;
     let kills = 0;
 
     let enemies = [];
@@ -226,16 +585,6 @@
     let lastSpawnTime = 0;
     let lastFrameTime = 0;
     let lockedEnemyId = null;
-
-    function syncViewportHeight() {
-      if (window.visualViewport) {
-        appEl.style.height = `${window.visualViewport.height}px`;
-        appEl.style.top = `${window.visualViewport.offsetTop}px`;
-      } else {
-        appEl.style.height = `${window.innerHeight}px`;
-      }
-      resizeCanvas();
-    }
 
     function resizeCanvas() {
       const rect = gameAreaEl.getBoundingClientRect();
@@ -249,36 +598,26 @@
       centerY = height / 2;
     }
 
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", syncViewportHeight);
-      window.visualViewport.addEventListener("scroll", syncViewportHeight);
-    }
-    window.addEventListener("resize", syncViewportHeight);
-    syncViewportHeight();
+    window.addEventListener("resize", resizeCanvas);
+    buildKeyboard();
+    resizeCanvas();
 
     function spawnEnemy() {
       const angle = Math.random() * Math.PI * 2;
-      const radius = Math.max(width, height) * 0.58 + 24;
+      const radius = Math.max(width, height) * 0.56 + 24;
       const x = centerX + Math.cos(angle) * radius;
       const y = centerY + Math.sin(angle) * radius;
 
-      const availableWords = WORDS.filter(
-        w => !enemies.some(e => e.word === w)
-      );
-      const wordList = availableWords.length > 0 ? availableWords : WORDS;
-      const word = wordList[Math.floor(Math.random() * wordList.length)];
-
-      const baseSpeed = 24 + wave * 4;
-      const speed = baseSpeed + Math.random() * 10;
+      const available = WORDS.filter(w => !enemies.some(e => e.word === w));
+      const pool = available.length > 0 ? available : WORDS;
+      const word = pool[Math.floor(Math.random() * pool.length)];
 
       enemies.push({
         id: Math.random().toString(36).slice(2, 9),
         word,
         x,
         y,
-        speed,
-        hp: word.length >= 3 ? 2 : 1,
-        maxHp: word.length >= 3 ? 2 : 1,
+        speed: 24 + wave * 4 + Math.random() * 8,
         radius: 14
       });
     }
@@ -286,43 +625,43 @@
     function spawnExplosion(x, y, color) {
       for (let i = 0; i < 12; i++) {
         const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-        const spd = 40 + Math.random() * 90;
+        const spd = 45 + Math.random() * 85;
         particles.push({
           x,
           y,
           vx: Math.cos(a) * spd,
           vy: Math.sin(a) * spd,
-          life: 0.45,
-          maxLife: 0.45,
+          life: 0.42,
+          maxLife: 0.42,
           color
         });
       }
     }
 
-    function fireLaser(targetX, targetY) {
+    function fireLaser(tx, ty) {
       lasers.push({
         fromX: centerX,
         fromY: centerY,
-        toX: targetX,
-        toY: targetY,
+        toX: tx,
+        toY: ty,
         life: 0.16,
         maxLife: 0.16
       });
     }
 
     function updateLockOn() {
-      const typed = wordInput.value.trim();
+      const typed = getCurrentTypedText();
       if (!typed) {
         lockedEnemyId = null;
         return;
       }
 
-      const currentLocked = enemies.find(e => e.id === lockedEnemyId);
-      if (currentLocked && currentLocked.word.startsWith(typed)) {
+      const current = enemies.find(e => e.id === lockedEnemyId);
+      if (current && current.word.startsWith(typed)) {
         return;
       }
 
-      const candidates = enemies
+      const matches = enemies
         .filter(e => e.word.startsWith(typed))
         .sort((a, b) => {
           const da = Math.hypot(a.x - centerX, a.y - centerY);
@@ -330,82 +669,69 @@
           return da - db;
         });
 
-      lockedEnemyId = candidates.length > 0 ? candidates[0].id : null;
+      lockedEnemyId = matches.length > 0 ? matches[0].id : null;
     }
 
-    function checkWordMatch() {
-      const typed = wordInput.value.trim();
-      if (!typed) return;
-
+    function renderTyped() {
+      const typed = getCurrentTypedText();
+      typedOutputEl.textContent = typed;
       updateLockOn();
 
-      const matchedIndex = enemies.findIndex(e => e.word === typed);
-      if (matchedIndex !== -1) {
-        const target = enemies[matchedIndex];
+      const matchedIdx = enemies.findIndex(e => e.word === typed);
+      if (matchedIdx !== -1) {
+        const target = enemies[matchedIdx];
         fireLaser(target.x, target.y);
-        target.hp -= 1;
+        spawnExplosion(target.x, target.y, "#38bdf8");
+        enemies.splice(matchedIdx, 1);
 
-        if (target.hp <= 0) {
-          spawnExplosion(target.x, target.y, "#38bdf8");
-          enemies.splice(matchedIndex, 1);
-          kills += 1;
-          score += target.word.length * 10 * wave;
-          if (kills % 8 === 0) {
-            wave += 1;
-          }
-          if (lockedEnemyId === target.id) {
-            lockedEnemyId = null;
-          }
-        } else {
-          spawnExplosion(target.x, target.y, "#facc15");
-          score += 5 * wave;
+        kills += 1;
+        score += target.word.length * 15 * wave;
+        if (kills % 7 === 0) {
+          wave += 1;
         }
-
-        wordInput.value = "";
         lockedEnemyId = null;
+        clearTyped();
         updateHud();
       }
     }
 
     function updateHud() {
       hpEl.textContent = Math.max(0, Math.floor(hp));
-      scoreEl.textContent = score;
       waveEl.textContent = wave;
+      scoreEl.textContent = score;
     }
 
     function gameOver() {
       isRunning = false;
       overlayTitleEl.textContent = "코어 파괴됨";
-      overlayDescEl.innerHTML = `최종 점수: <b>${score}</b>점 · 도달 웨이브: <b>${wave}</b><br />다시 도전하려면 아래 버튼을 누르세요.`;
+      overlayDescEl.innerHTML = `최종 점수: <b>${score}</b>점 · 도달 웨이브: <b>${wave}</b><br />다시 도전하려면 버튼을 누르세요.`;
       startBtn.textContent = "다시 시작";
       overlayEl.classList.remove("hidden");
     }
 
     function startGame() {
       hp = 100;
-      score = 0;
       wave = 1;
+      score = 0;
       kills = 0;
       enemies = [];
       lasers = [];
       particles = [];
       lockedEnemyId = null;
-      wordInput.value = "";
+      clearTyped();
       updateHud();
 
       overlayEl.classList.add("hidden");
       isRunning = true;
       lastSpawnTime = 0;
       lastFrameTime = performance.now();
-
-      syncViewportHeight();
-      setTimeout(() => wordInput.focus(), 50);
+      resizeCanvas();
       requestAnimationFrame(loop);
     }
 
     function update(dt, now) {
-      const spawnInterval = Math.max(750, 2100 - wave * 130);
-      if (now - lastSpawnTime >= spawnInterval) {
+      const interval = Math.max(850, 2200 - wave * 130);
+      if (now - lastSpawnTime >= interval) {
         spawnEnemy();
         lastSpawnTime = now;
       }
@@ -423,9 +749,7 @@
           spawnExplosion(e.x, e.y, "#fb7185");
           enemies.splice(i, 1);
           hp -= 20;
-          if (lockedEnemyId === e.id) {
-            lockedEnemyId = null;
-          }
+          if (lockedEnemyId === e.id) lockedEnemyId = null;
           updateHud();
 
           if (hp <= 0) {
@@ -437,9 +761,7 @@
 
       for (let i = lasers.length - 1; i >= 0; i--) {
         lasers[i].life -= dt;
-        if (lasers[i].life <= 0) {
-          lasers.splice(i, 1);
-        }
+        if (lasers[i].life <= 0) lasers.splice(i, 1);
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -447,21 +769,19 @@
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= dt;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-        }
+        if (p.life <= 0) particles.splice(i, 1);
       }
     }
 
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      // 사거리 가이드 원
+      // 방어권 가이드 원
       ctx.save();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.15)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(centerX, centerY, Math.min(width, height) * 0.35, 0, Math.PI * 2);
+      ctx.arc(centerX, centerY, Math.min(width, height) * 0.34, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -469,13 +789,13 @@
       ctx.save();
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
-      ctx.arc(centerX, centerY, 18, 0, Math.PI * 2);
+      ctx.arc(centerX, centerY, 17, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = "#bae6fd";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(centerX, centerY, 24, 0, Math.PI * 2);
+      ctx.arc(centerX, centerY, 23, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
@@ -493,7 +813,7 @@
       }
 
       // 적 및 단어
-      const typed = wordInput.value.trim();
+      const typed = getCurrentTypedText();
       for (const e of enemies) {
         const isLocked = e.id === lockedEnemyId;
 
@@ -517,7 +837,7 @@
 
         const labelY = e.y - e.radius - 6;
         ctx.lineWidth = 4;
-        ctx.strokeStyle = "rgba(9, 13, 22, 0.9)";
+        ctx.strokeStyle = "rgba(7, 11, 20, 0.92)";
         ctx.strokeText(e.word, e.x, labelY);
 
         ctx.fillStyle = "#ffffff";
@@ -526,8 +846,8 @@
         if (typed && e.word.startsWith(typed)) {
           ctx.fillStyle = "#4ade80";
           ctx.textAlign = "left";
-          const totalWidth = ctx.measureText(e.word).width;
-          const startX = e.x - totalWidth / 2;
+          const totalW = ctx.measureText(e.word).width;
+          const startX = e.x - totalW / 2;
           ctx.fillText(typed, startX, labelY);
         }
         ctx.restore();
@@ -559,14 +879,14 @@
       }
     }
 
-    wordInput.addEventListener("input", () => {
-      checkWordMatch();
+    backspaceBtn.addEventListener("click", () => {
+      if (!isRunning) return;
+      backspaceJamo();
     });
 
-    clearBtn.addEventListener("click", () => {
-      wordInput.value = "";
-      lockedEnemyId = null;
-      wordInput.focus();
+    resetBtn.addEventListener("click", () => {
+      if (!isRunning) return;
+      clearTyped();
     });
 
     startBtn.addEventListener("click", startGame);
