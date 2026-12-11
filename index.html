@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>360 타자 디펜스</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at center, #131c31 0%, #090d16 100%);
+    }
+
+    #hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hp-val { color: #fb7185; }
+    .score-val { color: #38bdf8; }
+    .wave-val { color: #facc15; }
+
+    #game-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 5;
+      text-align: center;
+      padding: 16px;
+    }
+
+    #overlay.hidden {
+      display: none;
+    }
+
+    #overlay h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #38bdf8;
+    }
+
+    #overlay p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    #start-btn {
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #090d16;
+      background: #38bdf8;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    #input-bar {
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    #word-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 16px; /* iOS 자동 확대 방지용 16px 이상 */
+      color: #ffffff;
+      background: #1e293b;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    #clear-btn {
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: #334155;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="hud">
+      <div class="hud-group">
+        <div>HP <span class="hp-val" id="hp">100</span></div>
+        <div>WAVE <span class="wave-val" id="wave">1</span></div>
+      </div>
+      <div class="hud-group">
+        <div>SCORE <span class="score-val" id="score">0</span></div>
+      </div>
+    </div>
+
+    <div id="game-area">
+      <canvas id="game-canvas"></canvas>
+      <div id="overlay">
+        <h1 id="overlay-title">360 타자 디펜스</h1>
+        <p id="overlay-desc">
+          중앙 코어를 향해 360도에서 다가오는 적의 단어를 입력하세요.<br />
+          단어가 일치하면 즉시 레이저가 발사됩니다!
+        </p>
+        <button id="start-btn" type="button">게임 시작</button>
+      </div>
+    </div>
+
+    <div id="input-bar">
+      <input
+        id="word-input"
+        type="text"
+        placeholder="여기에 단어를 입력하세요"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+      <button id="clear-btn" type="button">지우기</button>
+    </div>
+  </div>
+
+  <script>
+    const WORDS = [
+      "방패", "번개", "화염", "서리", "바람", "바위", "빛", "어둠",
+      "코어", "레이저", "방어", "공격", "속도", "돌파", "충돌", "폭발",
+      "위성", "궤도", "은하", "혜성", "중력", "파동", "진동", "신호",
+      "수호", "결계", "기어", "펄스", "에너", "터렛", "스캔", "타격"
+    ];
+
+    const appEl = document.getElementById("app");
+    const gameAreaEl = document.getElementById("game-area");
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const hpEl = document.getElementById("hp");
+    const waveEl = document.getElementById("wave");
+    const scoreEl = document.getElementById("score");
+    const overlayEl = document.getElementById("overlay");
+    const overlayTitleEl = document.getElementById("overlay-title");
+    const overlayDescEl = document.getElementById("overlay-desc");
+    const startBtn = document.getElementById("start-btn");
+    const wordInput = document.getElementById("word-input");
+    const clearBtn = document.getElementById("clear-btn");
+
+    let width = 0;
+    let height = 0;
+    let centerX = 0;
+    let centerY = 0;
+
+    let isRunning = false;
+    let hp = 100;
+    let score = 0;
+    let wave = 1;
+    let kills = 0;
+
+    let enemies = [];
+    let lasers = [];
+    let particles = [];
+    let lastSpawnTime = 0;
+    let lastFrameTime = 0;
+    let lockedEnemyId = null;
+
+    function syncViewportHeight() {
+      if (window.visualViewport) {
+        appEl.style.height = `${window.visualViewport.height}px`;
+        appEl.style.top = `${window.visualViewport.offsetTop}px`;
+      } else {
+        appEl.style.height = `${window.innerHeight}px`;
+      }
+      resizeCanvas();
+    }
+
+    function resizeCanvas() {
+      const rect = gameAreaEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(rect.width, 1);
+      height = Math.max(rect.height, 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      centerX = width / 2;
+      centerY = height / 2;
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+    window.addEventListener("resize", syncViewportHeight);
+    syncViewportHeight();
+
+    function spawnEnemy() {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = Math.max(width, height) * 0.58 + 24;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius;
+
+      const availableWords = WORDS.filter(
+        w => !enemies.some(e => e.word === w)
+      );
+      const wordList = availableWords.length > 0 ? availableWords : WORDS;
+      const word = wordList[Math.floor(Math.random() * wordList.length)];
+
+      const baseSpeed = 24 + wave * 4;
+      const speed = baseSpeed + Math.random() * 10;
+
+      enemies.push({
+        id: Math.random().toString(36).slice(2, 9),
+        word,
+        x,
+        y,
+        speed,
+        hp: word.length >= 3 ? 2 : 1,
+        maxHp: word.length >= 3 ? 2 : 1,
+        radius: 14
+      });
+    }
+
+    function spawnExplosion(x, y, color) {
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+        const spd = 40 + Math.random() * 90;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0.45,
+          maxLife: 0.45,
+          color
+        });
+      }
+    }
+
+    function fireLaser(targetX, targetY) {
+      lasers.push({
+        fromX: centerX,
+        fromY: centerY,
+        toX: targetX,
+        toY: targetY,
+        life: 0.16,
+        maxLife: 0.16
+      });
+    }
+
+    function updateLockOn() {
+      const typed = wordInput.value.trim();
+      if (!typed) {
+        lockedEnemyId = null;
+        return;
+      }
+
+      const currentLocked = enemies.find(e => e.id === lockedEnemyId);
+      if (currentLocked && currentLocked.word.startsWith(typed)) {
+        return;
+      }
+
+      const candidates = enemies
+        .filter(e => e.word.startsWith(typed))
+        .sort((a, b) => {
+          const da = Math.hypot(a.x - centerX, a.y - centerY);
+          const db = Math.hypot(b.x - centerX, b.y - centerY);
+          return da - db;
+        });
+
+      lockedEnemyId = candidates.length > 0 ? candidates[0].id : null;
+    }
+
+    function checkWordMatch() {
+      const typed = wordInput.value.trim();
+      if (!typed) return;
+
+      updateLockOn();
+
+      const matchedIndex = enemies.findIndex(e => e.word === typed);
+      if (matchedIndex !== -1) {
+        const target = enemies[matchedIndex];
+        fireLaser(target.x, target.y);
+        target.hp -= 1;
+
+        if (target.hp <= 0) {
+          spawnExplosion(target.x, target.y, "#38bdf8");
+          enemies.splice(matchedIndex, 1);
+          kills += 1;
+          score += target.word.length * 10 * wave;
+          if (kills % 8 === 0) {
+            wave += 1;
+          }
+          if (lockedEnemyId === target.id) {
+            lockedEnemyId = null;
+          }
+        } else {
+          spawnExplosion(target.x, target.y, "#facc15");
+          score += 5 * wave;
+        }
+
+        wordInput.value = "";
+        lockedEnemyId = null;
+        updateHud();
+      }
+    }
+
+    function updateHud() {
+      hpEl.textContent = Math.max(0, Math.floor(hp));
+      scoreEl.textContent = score;
+      waveEl.textContent = wave;
+    }
+
+    function gameOver() {
+      isRunning = false;
+      overlayTitleEl.textContent = "코어 파괴됨";
+      overlayDescEl.innerHTML = `최종 점수: <b>${score}</b>점 · 도달 웨이브: <b>${wave}</b><br />다시 도전하려면 아래 버튼을 누르세요.`;
+      startBtn.textContent = "다시 시작";
+      overlayEl.classList.remove("hidden");
+    }
+
+    function startGame() {
+      hp = 100;
+      score = 0;
+      wave = 1;
+      kills = 0;
+      enemies = [];
+      lasers = [];
+      particles = [];
+      lockedEnemyId = null;
+      wordInput.value = "";
+      updateHud();
+
+      overlayEl.classList.add("hidden");
+      isRunning = true;
+      lastSpawnTime = 0;
+      lastFrameTime = performance.now();
+
+      syncViewportHeight();
+      setTimeout(() => wordInput.focus(), 50);
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt, now) {
+      const spawnInterval = Math.max(750, 2100 - wave * 130);
+      if (now - lastSpawnTime >= spawnInterval) {
+        spawnEnemy();
+        lastSpawnTime = now;
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const dx = centerX - e.x;
+        const dy = centerY - e.y;
+        const dist = Math.hypot(dx, dy) || 1;
+
+        e.x += (dx / dist) * e.speed * dt;
+        e.y += (dy / dist) * e.speed * dt;
+
+        if (dist <= 24 + e.radius) {
+          spawnExplosion(e.x, e.y, "#fb7185");
+          enemies.splice(i, 1);
+          hp -= 20;
+          if (lockedEnemyId === e.id) {
+            lockedEnemyId = null;
+          }
+          updateHud();
+
+          if (hp <= 0) {
+            gameOver();
+            return;
+          }
+        }
+      }
+
+      for (let i = lasers.length - 1; i >= 0; i--) {
+        lasers[i].life -= dt;
+        if (lasers[i].life <= 0) {
+          lasers.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 사거리 가이드 원
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, Math.min(width, height) * 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 중앙 플레이어 코어
+      ctx.save();
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 레이저
+      for (const l of lasers) {
+        const alpha = Math.max(0, l.life / l.maxLife);
+        ctx.save();
+        ctx.strokeStyle = `rgba(125, 211, 252, ${alpha})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(l.fromX, l.fromY);
+        ctx.lineTo(l.toX, l.toY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 적 및 단어
+      const typed = wordInput.value.trim();
+      for (const e of enemies) {
+        const isLocked = e.id === lockedEnemyId;
+
+        ctx.save();
+        ctx.fillStyle = isLocked ? "#facc15" : "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isLocked) {
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+
+        const labelY = e.y - e.radius - 6;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(9, 13, 22, 0.9)";
+        ctx.strokeText(e.word, e.x, labelY);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(e.word, e.x, labelY);
+
+        if (typed && e.word.startsWith(typed)) {
+          ctx.fillStyle = "#4ade80";
+          ctx.textAlign = "left";
+          const totalWidth = ctx.measureText(e.word).width;
+          const startX = e.x - totalWidth / 2;
+          ctx.fillText(typed, startX, labelY);
+        }
+        ctx.restore();
+      }
+
+      // 폭발 파티클
+      for (const p of particles) {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.save();
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function loop(now) {
+      if (!isRunning) return;
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      update(dt, now);
+      draw();
+
+      if (isRunning) {
+        requestAnimationFrame(loop);
+      }
+    }
+
+    wordInput.addEventListener("input", () => {
+      checkWordMatch();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      wordInput.value = "";
+      lockedEnemyId = null;
+      wordInput.focus();
+    });
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
